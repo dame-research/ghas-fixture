@@ -1,0 +1,15 @@
+name: pkg
+on: workflow_dispatch
+permissions:
+  contents: read
+  packages: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "FROM scratch" > Dockerfile
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker build -t ghcr.io/dame-research/ghas-fixture:v1 .
+          docker push ghcr.io/dame-research/ghas-fixture:v1
